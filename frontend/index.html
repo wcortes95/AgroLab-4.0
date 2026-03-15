@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis y Recomendación de Fertilización | AgroLab</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Brand Colors */
+            --primary: #10b981;       /* Emerald */
+            --primary-hover: #059669; /* Darker Emerald */
+            --secondary: #0f172a;     /* Slate darkest */
+            
+            /* Backgrounds & Surfaces */
+            --bg-color: #f8fafc;      /* Slate light */
+            --surface: #ffffff;
+            
+            /* Text Colors */
+            --text-main: #1e293b;     /* Slate dark */
+            --text-muted: #64748b;    /* Slate */
+            --error: #ef4444;
+            
+            /* UI Elements */
+            --border: #e2e8f0;
+            --input-bg: #f8fafc;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --transition: all 0.2s ease-in-out;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Top Navigation Header */
+        header {
+            background-color: var(--surface);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow-sm);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            color: var(--primary);
+            font-size: 24px;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--secondary);
+            margin: 0;
+            letter-spacing: -0.025em;
+        }
+
+        /* Main Container layout */
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                grid-template-columns: 5fr 4fr; /* Form takes slightly more space than results */
+                align-items: flex-start;
+            }
+        }
+
+        /* Card Component */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0 0 0.5rem 0;
+            color: var(--secondary);
+            letter-spacing: -0.025em;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+        /* Form Grid Layout */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (min-width: 500px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .full-width {
+                grid-column: 1 / -1;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.375rem;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--secondary);
+        }
+
+        /* Beautiful Inputs */
+        input, select {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 0.875rem;
+            color: var(--text-main);
+            transition: var(--transition);
+            box-sizing: border-box;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        input:hover, select:hover {
+            border-color: #cbd5e1;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+            background-color: var(--surface);
+        }
+
+        /* Modern Button */
+        button {
+            width: 100%;
+            padding: 0.875rem 1.5rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 1rem;
+            box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
+            /* Flexible layout to add an icon later if needed */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        /* Results Area Styled as a Report */
+        .results-wrapper {
+            position: sticky;
+            top: 5rem;
+        }
+
+        .results {
+            min-height: 200px;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 2rem 0;
+            height: 100%;
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
+
+        main.card {
+            overflow: visible;
+            height: auto;
+        }
+        
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-header h3 {
+            margin: 0;
+            color: var(--secondary);
+            font-size: 1.125rem;
+        }
+        
+        .badge {
+            background: #dcfce7;
+            color: #166534;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        li {
+            background: var(--bg-color);
+            padding: 0.875rem 1rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        li strong {
+            color: var(--secondary);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            opacity: 0.8;
+        }
+        
+        li span.value {
+            font-size: 0.9375rem;
+            font-weight: 500;
+        }
+
+        .loadingp {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary);
+            font-weight: 500;
+            justify-content: center;
+            padding: 2rem 0;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(16, 185, 129, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <span class="logo-icon">🌱</span>
+            <h1 class="header-title">AgroLab</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- Form Section -->
+        <main class="card">
+            <div class="card-header">
+                <h2>Análisis de Suelo</h2>
+                <p class="subtitle">Ingrese los resultados de laboratorio para generar recomendaciones.</p>
+            </div>
+
+            <div class="form-grid">
+                
+                <div class="form-section-title" style="grid-column: span 2; color: var(--primary); font-weight: 600; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem;">Configuración del Reporte</div>
+                
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="plan_reporte">Tipo de Plan</label>
+                    <select id="plan_reporte" class="form-control" style="background-color: #f0fdf4; border: 1px solid #bbf7d0; font-weight: 600;">
+                        <option value="basico">Básico (Gratuito - Diagnóstico Simple)</option>
+                        <option value="premium">Premium (Pago - Reporte Completo + Plan Comercial)</option>
+                    </select>
+                </div>
+
+                <div class="form-section-title" style="grid-column: span 2; margin-top: 1rem; color: var(--primary); font-weight: 600; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem;">Información del Cultivo</div>
+
+
+                <div class="form-group">
+                    <label for="cultivo">Tipo de Cultivo</label>
+                    <select id="cultivo">
+                        <option value="cacao" selected>Cacao</option>
+                        <option value="cafe">Café</option>
+                        <option value="maiz">Maíz</option>
+                        <option value="frijol">Frijol</option>
+                        <option value="papa">Papa</option>
+                        <option value="arandano">Arándano</option>
+                        <option value="sacha inchi">Sacha Inchi</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="municipio">Municipio</label>
+                    <input type="text" id="municipio" placeholder="Ej: Neiva" list="municipios-list" required>
+                    <datalist id="municipios-list">
+                        <!-- Se poblará dinámicamente -->
+                    </datalist>
+                </div>
+
+                <div class="form-group">
+                    <label for="edad">Edad del Cultivo (años)</label>
+                    <input type="number" id="edad" placeholder="Ej: 3" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="altitud">Altitud (msnm)</label>
+                    <input type="number" id="altitud" placeholder="Ej: 1450" value="1000" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="area">Área Sembrada (ha)</label>
+                    <input type="number" id="area" placeholder="Ej: 1" step="0.1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="plantas">Número de Plantas</label>
+                    <input type="number" id="plantas" placeholder="Ej: 1000" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="meta">Meta de Rendimiento (ton/ha)</label>
+                    <input type="number" id="meta" placeholder="Ej: 1.5" step="0.1" value="1.0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="tipo_recom">Enfoque de Fertilización</label>
+                    <select id="tipo_recom">
+                        <option value="convencional" selected>Convencional (Química)</option>
+                        <option value="organica">Orgánica (Insumos Naturales)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="etapa">Etapa Fenológica</label>
+                    <select id="etapa" class="form-control">
+                        <option value="establecimiento">Establecimiento</option>
+                        <option value="crecimiento">Crecimiento Vegetativo</option>
+                        <option value="floracion">Floración</option>
+                        <option value="cuajado">Cuajado de Fruto</option>
+                        <option value="llenado">Llenado de Fruto</option>
+                        <option value="proteccion">Protección/Mantenimiento</option>
+                    </select>
+                </div>
+
+                <div class="form-section-title" style="grid-column: span 2; margin-top: 1.5rem; color: var(--secondary); font-weight: 600; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem;">Preferencia de Productos (Opcional)</div>
+
+                <div class="form-group">
+                    <label for="prod_n">Fuente de Nitrógeno</label>
+                    <select id="prod_n" class="form-control">
+                        <option value="automatico">Automático (Sugerido)</option>
+                        <option value="Urea (Nutrimon)">Urea (Nutrimón 46% N)</option>
+                        <option value="SAM (Nutrimon)">SAM (Nutrimón 21% N, 24% S)</option>
+                        <option value="Nitrato de Calcio (Nutrimon)">Nitrato de Calcio (Nutrimón 15% N, 26% CaO)</option>
+                        <option value="Safer-N">Safer-N (Safer - Orgánico)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="prod_p">Fuente de Fósforo</label>
+                    <select id="prod_p" class="form-control">
+                        <option value="automatico">Automático (Sugerido)</option>
+                        <option value="DAP (Nutrimon)">DAP (Nutrimón 18-46-0)</option>
+                        <option value="MAP (Nutrimon)">MAP (Nutrimón 12-61-0)</option>
+                        <option value="Fosmac (Fervalle)">Fosmac (Fervalle 0-38-7)</option>
+                        <option value="Roca Fosforica">Roca Fosfórica (28% P2O5)</option>
+                        <option value="Safer-P">Safer-P (Safer - Orgánico)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="prod_k">Fuente de Potasio</label>
+                    <select id="prod_k" class="form-control">
+                        <option value="automatico">Automático (Sugerido)</option>
+                        <option value="KCl (Nutrimon)">KCl (Nutrimón 60% K2O)</option>
+                        <option value="Sulfato de Potasio (Nutrimon)">Sulfato de Potasio (Nutrimón 50% K2O, 18% S)</option>
+                        <option value="Potasium (Fervalle)">Potasium (Fervalle 45% K2O)</option>
+                        <option value="Potasium Grand (Fervalle)">Potasium Grand (Fervalle - Engorde)</option>
+                        <option value="Safer-K">Safer-K (Safer - Orgánico)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="prod_ca">Fuente de Calcio</label>
+                    <select id="prod_ca" class="form-control">
+                        <option value="automatico">Automático (Sugerido)</option>
+                        <option value="Cal Agricola">Cal Agrícola (CaCO3)</option>
+                        <option value="Yeso Agricola">Yeso Agrícola (CaSO4)</option>
+                        <option value="Calbomic (Fervalle)">Calbomic (Fervalle 23% Ca, 3% Mg)</option>
+                        <option value="Safer-Calcio">Safer-Calcio (Safer - Orgánico)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="prod_mg">Fuente de Magnesio</label>
+                    <select id="prod_mg" class="form-control">
+                        <option value="automatico">Automático (Sugerido)</option>
+                        <option value="Kieserita (Nutrimon)">Kieserita (Nutrimón 25% MgO)</option>
+                        <option value="Sulfato de Magnesio (Nutrimon)">Sulfato de Magnesio (Nutrimón 16% MgO)</option>
+                        <option value="Calbomic (Fervalle)">Calbomic (Fervalle - Calcio/Magnesio)</option>
+                        <option value="Safer-Magnesio">Safer-Magnesio (Safer - Orgánico)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="prod_s">Fuente de Azufre</label>
+                    <select id="prod_s" class="form-control">
+                        <option value="automatico">Automático (Sugerido)</option>
+                        <option value="Azufre Elemental">Azufre Elemental (90% S)</option>
+                        <option value="Nematvalle (Fervalle)">Nematvalle (Fervalle 32% K, 60% SO3)</option>
+                        <option value="Safer-S">Safer-S (Safer - Orgánico)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="prod_b">Fuente de Boro</label>
+                    <select id="prod_b" class="form-control">
+                        <option value="automatico">Automático (Sugerido)</option>
+                        <option value="Qualis (Fervalle)">Qualis (Fervalle 3% B, 3% Mo)</option>
+                        <option value="Solubor">Solubor (20% B)</option>
+                        <option value="Safer-Boro">Safer-Boro (Safer - Orgánico)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="prod_zn">Fuente de Zinc</label>
+                    <select id="prod_zn" class="form-control">
+                        <option value="automatico">Automático (Sugerido)</option>
+                        <option value="Zinc-Thor (Fervalle)">Zinc-Thor (Fervalle 10% Zn)</option>
+                        <option value="Brotovalle (Fervalle)">Brotovalle (Fervalle - Zn, Mn, Cu)</option>
+                        <option value="Safer-Zinc">Safer-Zinc (Safer - Orgánico)</option>
+                    </select>
+                </div>
+
+                <div class="form-section-title" style="grid-column: span 2; margin-top: 1.5rem; color: var(--primary); font-weight: 600; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem;">Propiedades del Suelo</div>
+
+                <div class="form-group">
+                    <label for="textura">Textura del Suelo</label>
+                    <select id="textura">
+                        <option value="Arenoso">Arenoso (S)</option>
+                        <option value="Arenoso Franco">Arenoso Franco (LS)</option>
+                        <option value="Franco Arenoso">Franco Arenoso (SL)</option>
+                        <option value="Franco" selected>Franco (L)</option>
+                        <option value="Franco Limoso">Franco Limoso (SiL)</option>
+                        <option value="Limoso">Limoso (Si)</option>
+                        <option value="Franco Arcillo Arenoso">Franco Arcillo Arenoso (SCL)</option>
+                        <option value="Franco Arcilloso">Franco Arcilloso (CL)</option>
+                        <option value="Franco Arcillo Limoso">Franco Arcillo Limoso (SiCL)</option>
+                        <option value="Arcillo Arenoso">Arcillo Arenoso (SC)</option>
+                        <option value="Arcillo Limoso">Arcillo Limoso (SiC)</option>
+                        <option value="Arcilloso">Arcilloso (C)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ph">Nivel de pH</label>
+                    <input type="number" id="ph" placeholder="Ej: 6.5" step="0.1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="mo">Materia Orgánica (%)</label>
+                    <input type="number" id="mo" placeholder="Ej: 3.2" step="0.1" required>
+                </div>
+
+                <!-- Nutrientes (Macronutrientes) -->
+                <div class="form-group">
+                    <label for="n">Nitrógeno (N) <span style="font-weight: normal; color: #64748b;">mg/kg</span></label>
+                    <input type="number" id="n" placeholder="Ej: 45" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="p">Fósforo (P) <span style="font-weight: normal; color: #64748b;">mg/kg</span></label>
+                    <input type="number" id="p" placeholder="Ej: 20" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="k">Potasio (K) <span style="font-weight: normal; color: #64748b;">mg/kg</span></label>
+                    <input type="number" id="k" placeholder="Ej: 15" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="ca">Calcio (Ca) <span style="font-weight: normal; color: #64748b;">mg/kg</span></label>
+                    <input type="number" id="ca" placeholder="Ej: 50" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="mg">Magnesio (Mg) <span style="font-weight: normal; color: #64748b;">mg/kg</span></label>
+                    <input type="number" id="mg" placeholder="Ej: 12" required>
+                </div>
+
+                <div class="form-section-title" style="grid-column: span 2; margin-top: 1.5rem; color: var(--primary); font-weight: 600; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem;">Propiedades Químicas Avanzadas</div>
+
+                <div class="form-group">
+                    <label for="al">Aluminio (Al) <span style="font-weight: normal; color: #64748b;">cmol/kg</span></label>
+                    <input type="number" id="al" placeholder="Ej: 0.5" step="0.01" value="0.0">
+                </div>
+
+                <div class="form-group">
+                    <label for="na">Sodio (Na) <span style="font-weight: normal; color: #64748b;">mg/kg</span></label>
+                    <input type="number" id="na" placeholder="Ej: 1.0" step="0.1" value="0.0">
+                </div>
+
+                <div class="form-group">
+                    <label for="h_al">Acidez (H+Al) <span style="font-weight: normal; color: #64748b;">cmol/kg</span></label>
+                    <input type="number" id="h_al" placeholder="Ej: 1.2" step="0.1" value="0.0">
+                </div>
+
+                <div class="form-group">
+                    <label for="da">Densidad Aparente <span style="font-weight: normal; color: #64748b;">g/cm³</span></label>
+                    <input type="number" id="da" placeholder="Ej: 1.3" step="0.01" value="1.0">
+                </div>
+
+                <div class="form-section-title" style="grid-column: span 2; margin-top: 1.5rem; color: var(--primary); font-weight: 600; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem;">Microelementos</div>
+
+                <div class="form-group">
+                    <label for="b">Boro (B) <span style="font-weight: normal; color: #64748b;">mg/kg</span></label>
+                    <input type="number" id="b" placeholder="Ej: 0.8" step="0.01" value="0.0">
+                </div>
+
+                <div class="form-group">
+                    <label for="zn">Zinc (Zn) <span style="font-weight: normal; color: #64748b;">mg/kg</span></label>
+                    <input type="number" id="zn" placeholder="Ej: 1.5" step="0.01" value="0.0">
+                </div>
+
+                <div class="form-group">
+                    <label for="s">Azufre (S) <span style="font-weight: normal; color: #64748b;">mg/kg</span></label>
+                    <input type="number" id="s" placeholder="Ej: 8.0" step="0.1" value="0.0">
+                </div>
+
+                <div class="form-group full-width" style="grid-column: span 2; margin-top: 2rem;">
+                    <button type="button" id="btnCalcular" style="background-color: var(--primary); padding: 1rem; font-size: 1.1rem;">
+                        Generar Recomendación TÉCNICA
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Results Section -->
+        <aside class="results-wrapper">
+            <div class="card results" id="resultados">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <p style="margin: 0; font-weight: 500; font-size: 0.9375rem; color: #475569;">Esperando datos de análisis</p>
+                    <p style="margin: 0.25rem 0 0 0; font-size: 0.875rem;">Complete el formulario para ver las recomendaciones técnicas.</p>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- Librería para exportar a PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="main.js?v=9"></script>
+</body>
+</html>
