@@ -10,11 +10,15 @@ from sqlalchemy.orm import Session
 
 from fastapi import FastAPI
 
-app = FastAPI()
+app = FastAPI(title="AgroLab API")
 
 @app.get("/")
 def root():
     return {"mensaje": "AgroLab funcionando"}
+
+@app.get("/saludo")
+def saludo():
+    return {"mensaje": "Hola desde AgroLab"}
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
