@@ -1,6 +1,10 @@
 import datetime
 from sqlalchemy import Column, Integer, Float, String, DateTime
-from database import Base
+
+try:
+    from database import Base
+except ImportError:
+    from .database import Base
 
 class AnalisisSuelo(Base):
     __tablename__ = "analisis_suelo"

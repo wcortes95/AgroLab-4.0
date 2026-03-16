@@ -1,11 +1,22 @@
 import math
 import os
+import logging
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/")
+def root():
+    return {"mensaje": "AgroLab funcionando"}
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 # Importar configuración y modelos de BD
 try:
@@ -131,7 +142,7 @@ def interpretar_nivel(valor, rangos, ideal, unidad=""):
 # --- VALIDACIÓN TÉCNICA (Lógica IA de Anomalías) ---
 def validar_anomalias(datos):
     alertas = []
-    print(f"DEBUG IA: Validando datos: pH={datos.ph}, MO={datos.mo}, P={datos.p}, Al={datos.al}")
+    logger.info(f"IA: Validando datos: pH={datos.ph}, MO={datos.mo}, P={datos.p}, Al={datos.al}")
     
     # Rangos altitudinales y densidades óptimas por cultivo (Colombia)
     # Formato: (min_alt, max_alt, clima, densidad_ideal_ha)
@@ -205,7 +216,7 @@ def validar_anomalias(datos):
     if datos.edad_cultivo < 2 and etapa in ["floracion", "cuajado", "llenado"]:
         alertas.append(f"⚠️ <b>Inconsistencia de Edad</b>: Un cultivo de solo {datos.edad_cultivo} meses es poco probable que esté en etapa de {etapa.upper()}.")
 
-    print(f"DEBUG IA: Alertas generadas: {len(alertas)}")
+    logger.info(f"IA: Alertas generadas: {len(alertas)}")
     return alertas
 
 # Definir una función para calcular la recomendación de fertilización
@@ -235,7 +246,7 @@ def calcular_fertilizacion(ph, mo, n, p, k, ca, mg, textura_suelo, cultivo, edad
     if municipio and db:
         from sqlalchemy import func
         muni_norm = normalizar_texto(municipio)
-        print(f"DEBUG REGIONAL: Buscando datos para municipio normalizado: '{muni_norm}' (Original: '{municipio}')")
+        logger.info(f"REGIONAL: Buscando datos para municipio normalizado: '{muni_norm}' (Original: '{municipio}')")
         
         # Consulta para promedios históricos del municipio
         stats = db.query(
@@ -246,7 +257,7 @@ def calcular_fertilizacion(ph, mo, n, p, k, ca, mg, textura_suelo, cultivo, edad
             func.count(models.AnalisisSuelo.id).label("total")
         ).filter(models.AnalisisSuelo.municipio == muni_norm).first()
         
-        print(f"DEBUG REGIONAL: Resultado query: total={stats.total}, ph={stats.avg_ph}")
+        logger.info(f"REGIONAL: Resultado query: total={stats.total}, ph={stats.avg_ph}")
 
         if stats and stats.total >= 3: # Umbral de confianza
             contexto_regional = (
@@ -980,13 +991,14 @@ def api_calcular(datos: DatosFertilizacion, db: Session = Depends(get_db)):
         pref_mg=datos.preferencia_mg,
         pref_s=datos.preferencia_s,
         pref_b=datos.preferencia_b,
-        pref_zn=datos.preferencia_zn
+        pref_zn=datos.preferencia_zn,
+        plan_reporte=datos.plan_reporte  # ✅ Bug corregido: pasar plan seleccionado
     )
 
-# 5. Inyectar alertas de IA si existen
+    # 5. Inyectar alertas de IA si existen  ✅ Bug corregido: indentación
     if alertas_ia:
         recomendaciones["Validación Técnica (IA)"] = "<br>".join(alertas_ia)
-        
+
     return recomendaciones
 
 @app.get("/historial")

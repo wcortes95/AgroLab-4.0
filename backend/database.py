@@ -1,9 +1,12 @@
+import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.ext.declarative import declarative_base
 
-# Cadena de conexión a nuestra base de datos SQLite local
-SQLALCHEMY_DATABASE_URL = "sqlite:///./fertilizantes.db"
+# Ruta absoluta de la BD (relativa al directorio de este archivo)
+# Esto evita crear 2 archivos .db distintos según el directorio de trabajo
+_BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SQLALCHEMY_DATABASE_URL = f"sqlite:///{os.path.join(_BASE_DIR, 'fertilizantes.db')}"
 
 # engine es el motor encargado de enviar instrucciones a la bd
 # connect_args={"check_same_thread": False} es necesario para SQLite en FastAPI
